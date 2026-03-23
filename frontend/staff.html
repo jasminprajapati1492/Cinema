@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanner - Cinema QR Inventory</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body style="background: var(--color-bg-dark);">
+    <!-- Header -->
+    <header class="page-header">
+        <div class="container header-flex">
+            <h1 class="page-title">
+                <span class="text-gold">📱</span> Scanner
+            </h1>
+            <nav class="header-nav">
+                <span id="staffName" class="text-secondary"></span>
+                <a href="index.html" class="btn btn-secondary" id="logoutBtn">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container section">
+        <!-- Stats Section -->
+        <section class="mb-3">
+            <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                <div class="stat-card" style="background: var(--gradient-gold);">
+                    <span class="stat-value" id="statSoldToday">0</span>
+                    <span class="stat-label">Sold Today</span>
+                </div>
+                <div class="stat-card" style="background: var(--gradient-primary);">
+                    <span class="stat-value" id="statTotalSold">0</span>
+                    <span class="stat-label">Total Sold</span>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #06d6a0 0%, #048a6d 100%);">
+                    <span class="stat-value" id="statRemaining">0</span>
+                    <span class="stat-label">Remaining</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scanner Section -->
+        <section class="mb-3">
+            <div class="glass-card text-center">
+                <h2 class="mb-2">QR Code Scanner</h2>
+                <p class="text-secondary mb-3">Point camera at QR code to scan item</p>
+
+                <div class="scanner-container">
+                    <!-- Scanner video container - hidden until user clicks start -->
+                    <div id="qr-reader" class="hidden"></div>
+
+                    <!-- Scanner control buttons - always visible -->
+                    <button type="button" id="startScanBtn" class="btn btn-primary btn-large">
+                        📷 Start Scanner
+                    </button>
+                    <button type="button" id="stopScanBtn" class="btn btn-secondary btn-large hidden">
+                        ⏹ Stop Scanner
+                    </button>
+                </div>
+
+                <!-- Scanner status message (text only, no visibility control) -->
+                <p id="scannerStatus" class="text-secondary mt-2"></p>
+            </div>
+        </section>
+
+        <!-- Recent Scans -->
+        <section>
+            <div class="glass-card">
+                <h3 class="mb-2">Your Recent Scans</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Code</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentScansTable">
+                            <tr>
+                                <td colspan="3" class="text-center">No scans yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scan Feedback Overlay -->
+    <div id="scanFeedback" class="scan-feedback">
+        <div class="feedback-icon">✓</div>
+        <h2 id="feedbackTitle">Success!</h2>
+        <p id="feedbackMessage"></p>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/staff.js" defer></script>
+</body>
+
+</html>

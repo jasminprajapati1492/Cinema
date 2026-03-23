@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Cinema QR Inventory</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body style="background: var(--color-bg-dark);">
+    <!-- Header -->
+    <header class="page-header">
+        <div class="container header-flex">
+            <h1 class="page-title">
+                <span class="text-gold">🎬</span> Admin Dashboard
+            </h1>
+            <nav class="header-nav">
+                <span id="adminName" class="text-secondary"></span>
+                <a href="index.html" class="btn btn-secondary" id="logoutBtn">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container section">
+        <!-- Stats Section -->
+        <section class="mb-3">
+            <h2 class="mb-2">Inventory Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card" style="background: var(--gradient-primary);">
+                    <span class="stat-value" id="statTotal">0</span>
+                    <span class="stat-label">Total Units</span>
+                </div>
+                <div class="stat-card" style="background: var(--gradient-gold);">
+                    <span class="stat-value" id="statAvailable">0</span>
+                    <span class="stat-label">Available</span>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #06d6a0 0%, #048a6d 100%);">
+                    <span class="stat-value" id="statSoldToday">0</span>
+                    <span class="stat-label">Sold Today</span>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #ef476f 0%, #b03352 100%);">
+                    <span class="stat-value" id="statDamaged">0</span>
+                    <span class="stat-label">Damaged</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Item Management & Batch Generation Row -->
+        <div class="admin-grid">
+            <!-- Item Management -->
+            <div class="glass-card">
+                <h3 class="mb-2">Item Management</h3>
+                <form id="itemForm" class="mb-2">
+                    <div class="form-group">
+                        <label class="form-label" for="itemName">Item Name</label>
+                        <input type="text" id="itemName" name="name" class="form-input" placeholder="Popcorn Tub"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="itemPrefix">Prefix Code</label>
+                        <input type="text" id="itemPrefix" name="prefix" class="form-input" placeholder="POP"
+                            maxlength="10" required style="text-transform: uppercase;">
+                    </div>
+                    <div id="itemMessage" class="form-message"></div>
+                    <button type="submit" class="btn btn-primary btn-full">Create Item</button>
+                </form>
+
+                <div id="itemsList">
+                    <p class="text-secondary">Loading items...</p>
+                </div>
+            </div>
+
+            <!-- Batch Generation -->
+            <div class="glass-card">
+                <h3 class="mb-2">Generate Batch</h3>
+                <form id="batchForm">
+                    <div class="form-group">
+                        <label class="form-label" for="batchItem">Select Item</label>
+                        <select id="batchItem" name="item_id" class="form-select" required>
+                            <option value="">Loading items...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="batchQuantity">Quantity</label>
+                        <input type="number" id="batchQuantity" name="quantity" class="form-input" placeholder="100"
+                            min="1" max="10000" required>
+                    </div>
+                    <div id="batchMessage" class="form-message"></div>
+                    <button type="submit" class="btn btn-primary btn-full">Generate QR Codes</button>
+                </form>
+
+                <div id="lastBatch" class="mt-2"></div>
+            </div>
+        </div>
+
+        <!-- Admin Actions -->
+        <div class="glass-card mb-3 mt-3">
+            <h3 class="mb-2">Unit Actions</h3>
+            <div class="unit-actions-grid">
+                <!-- Reset Unit Form -->
+                <form id="resetForm" class="action-form">
+                    <div class="form-group">
+                        <label class="form-label" for="resetCode">Unit Code (Reset)</label>
+                        <input type="text" id="resetCode" name="code" class="form-input" placeholder="POP-001">
+                    </div>
+                    <button type="submit" class="btn btn-success btn-full">Reset to Available</button>
+                </form>
+
+                <!-- Mark Damaged Form -->
+                <form id="damageForm" class="action-form">
+                    <div class="form-group">
+                        <label class="form-label" for="damageCode">Unit Code (Damage)</label>
+                        <input type="text" id="damageCode" name="code" class="form-input" placeholder="POP-001">
+                    </div>
+                    <button type="submit" class="btn btn-danger btn-full">Mark Damaged</button>
+                </form>
+            </div>
+            <div id="actionMessage" class="form-message mt-2"></div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="glass-card">
+            <h3 class="mb-2">Recent Activity</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Staff</th>
+                            <th>Item</th>
+                            <th>Code</th>
+                            <th>Action</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activityTable">
+                        <tr>
+                            <td colspan="5" class="text-center">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/admin.js" defer></script>
+</body>
+
+</html>
